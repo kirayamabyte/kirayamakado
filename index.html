@@ -2,135 +2,114 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>赤城ユタカードバトル - 新カードアイデア応募サイト</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>赤城ユタカードバトル - オリジナルカード応募フォーム</title>
   <style>
     :root {
-      --bg-color: #0f111a;
-      --panel-bg: #191c2b;
-      --input-bg: #10121c;
+      --bg-color: #12121a;
+      --panel-bg: #1c1c28;
+      --input-bg: #101018;
       --accent-color: #e94560;
       --gold-color: #ffd700;
       --cyan-color: #00fff5;
-      --text-color: #e6e6e6;
+      --text-color: #f0f0f0;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+
     body {
       background-color: var(--bg-color);
       color: var(--text-color);
-      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+      display: flex;
+      justify-content: center;
       padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: var(--panel-bg);
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 20px;
+      gap: 18px;
     }
 
     header {
-      width: 100%;
-      max-width: 860px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #2d324a;
+      text-align: center;
+      border-bottom: 1px solid #333;
       padding-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 10px;
     }
 
     header h1 {
       color: var(--gold-color);
-      font-size: 1.4rem;
+      font-size: 1.5rem;
+      margin-bottom: 4px;
     }
 
-    .sub-note {
-      font-size: 0.8rem;
+    header p {
       color: #aaa;
+      font-size: 0.85rem;
     }
 
-    .container {
+    .main-grid {
       display: grid;
-      grid-template-columns: 1fr 290px;
+      grid-template-columns: 1fr;
       gap: 20px;
-      width: 100%;
-      max-width: 860px;
     }
 
-    @media (max-width: 768px) {
-      .container { grid-template-columns: 1fr; }
+    @media (min-width: 680px) {
+      .main-grid {
+        grid-template-columns: 1.35fr 0.85fr;
+      }
     }
 
-    .panel {
-      background: var(--panel-bg);
-      border: 1px solid #2d324a;
-      border-radius: 12px;
-      padding: 18px;
+    .form-section {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-    }
-
-    .panel h2 {
-      font-size: 1.05rem;
-      color: var(--cyan-color);
-      border-bottom: 1px solid #2d324a;
-      padding-bottom: 8px;
-    }
-
-    .notice-box {
-      background: rgba(255, 215, 0, 0.08);
-      border: 1px solid rgba(255, 215, 0, 0.35);
-      color: #ffe57f;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      line-height: 1.5;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
 
-    .form-grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+    .form-row {
+      display: flex;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 120px;
     }
 
     label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.82rem;
-      color: #c5c9d6;
+      font-size: 0.8rem;
+      color: #ccc;
       font-weight: bold;
     }
 
-    label span.req {
-      color: #ff6b81;
-      font-size: 0.72rem;
-      margin-left: 4px;
-    }
-
-    input, select, textarea {
-      background: var(--input-bg);
-      border: 1px solid #3a405a;
-      color: #fff;
-      padding: 9px 11px;
-      border-radius: 6px;
-      font-size: 0.92rem;
-      font-family: inherit;
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
       width: 100%;
-    }
-
-    input[type="file"] {
-      padding: 6px;
-      font-size: 0.82rem;
-      cursor: pointer;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: var(--input-bg);
+      color: #fff;
+      font-size: 0.9rem;
     }
 
     input:focus, select:focus, textarea:focus {
@@ -138,480 +117,755 @@
       border-color: var(--cyan-color);
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 90px;
-      line-height: 1.5;
-    }
-
-    /* カードプレビュー */
-    .preview-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .card-preview {
-      width: 245px;
-      height: 345px;
-      background: #232638;
-      border: 3px solid var(--gold-color);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
-    }
-
-    .card-preview.monster { border-color: var(--gold-color); background: #2d231a; }
-    .card-preview.weapon { border-color: #e94560; background: #2a1820; }
-    .card-preview.magic { border-color: #00adb5; background: #16262e; }
-
-    .cp-top { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: bold; }
-    .cp-rarity { color: var(--gold-color); }
-    .cp-name { font-size: 1.05rem; font-weight: bold; color: #fff; word-break: break-all; }
-    .cp-art {
-      height: 105px;
-      background: rgba(0, 0, 0, 0.45);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.8rem;
-      overflow: hidden;
-    }
-    .cp-art img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .cp-cost { font-size: 0.85rem; color: #00fff5; font-weight: bold; }
-    .cp-stats { font-size: 0.95rem; color: var(--gold-color); font-weight: bold; }
-    .cp-ability {
-      font-size: 0.76rem;
-      color: #f0f0f0;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 6px;
-      border-radius: 5px;
-      min-height: 54px;
-      max-height: 68px;
-      overflow-y: auto;
-      line-height: 1.35;
-      white-space: pre-wrap;
-    }
-    .cp-type {
-      align-self: flex-end;
-      font-size: 0.7rem;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-
-    .btn {
-      padding: 11px 16px;
-      border-radius: 6px;
+    /* 画像アップロード＆位置調整エリア */
+    .image-adjust-box {
+      background: #14141e;
       border: 1px solid #444;
-      background: #282c40;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 0.92rem;
-      transition: 0.2s;
-    }
-    .btn:hover { background: #363c56; }
-    .btn.primary { background: var(--accent-color); border-color: #ff2e63; }
-    .btn.primary:hover { background: #ff2e63; }
-    .btn.sm { padding: 6px 12px; font-size: 0.8rem; }
-
-    /* 管理者審査エリア */
-    .admin-section {
-      width: 100%;
-      max-width: 860px;
-    }
-    .submission-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 12px;
-    }
-    .sub-item {
-      background: #121420;
-      border: 1px solid #333;
       border-radius: 8px;
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 0.82rem;
+      gap: 10px;
     }
-    .sub-img {
-      width: 100%;
-      height: 110px;
-      object-fit: cover;
+
+    .crop-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #imageCropPreviewBox {
+      width: 220px;
+      height: 120px;
+      border: 2px solid var(--cyan-color);
       border-radius: 6px;
-      background: #0a0c14;
+      overflow: hidden;
+      position: relative;
+      background: #08080c;
+      cursor: grab;
     }
-    .hidden { display: none !important; }
+
+    #imageCropPreviewBox:active {
+      cursor: grabbing;
+    }
+
+    #previewImageElement {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      transform-origin: center center;
+      max-width: none;
+      pointer-events: none;
+    }
+
+    #previewPlaceholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 0.78rem;
+    }
+
+    .slider-controls {
+      width: 100%;
+      max-width: 300px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #ccc;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      max-width: 170px;
+    }
+
+    /* リアルタイムカードプレビューエリア */
+    .preview-section {
+      background: #14141e;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-card {
+      width: 220px;
+      height: 310px;
+      background: #2a2a38;
+      border: 3px solid var(--gold-color);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .live-card.monster { border-color: #ffd700; background: #2f2519; }
+    .live-card.weapon  { border-color: #e94560; background: #2d1b24; }
+    .live-card.magic   { border-color: #00adb5; background: #192b30; }
+
+    .live-card-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .live-card-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-card-art {
+      width: 100%;
+      height: 105px;
+      background: rgba(0,0,0,0.45);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .live-card-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .live-card-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .live-card-desc {
+      font-size: 0.75rem;
+      color: #eee;
+      background: rgba(0,0,0,0.3);
+      padding: 6px;
+      border-radius: 4px;
+      height: 54px;
+      overflow-y: auto;
+      line-height: 1.3;
+    }
+
+    .live-card-flavor {
+      font-size: 0.68rem;
+      color: #aaa;
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ボタン類 */
+    .btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-queue { background: #00adb5; flex: 1; }
+    .btn-submit { background: var(--accent-color); flex: 1; }
+    .btn-batch-all {
+      background: linear-gradient(45deg, #ff8c00, #e94560);
+      font-size: 1rem;
+      padding: 13px;
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      background: #333;
+      border: 1px solid #555;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* まとめて送信キューエリア */
+    #batchQueueSection {
+      background: #14141e;
+      border: 2px solid var(--gold-color);
+      border-radius: 8px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #222230;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #3a3a4d;
+      gap: 10px;
+    }
   </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-<header>
-  <div>
-    <h1>🎴 赤城ユタカードバトル 新カード応募フォーム</h1>
-    <div class="sub-note">あなたの考えたオリジナルカードを運営に送ろう！</div>
-  </div>
-  <button id="btnAdminToggle" class="btn sm" onclick="toggleAdminPanel()">⚙️ 管理者確認画面</button>
-</header>
-
 <div class="container">
-  <!-- 入力フォーム -->
-  <div class="panel">
-    <h2>📝 カード情報入力</h2>
-    <div class="notice-box">
-      ※ ここで投稿したカードは<strong>ゲームには直接反映されません</strong>。運営が内容・バランスを審査し、採用されたカードのみ後日ゲームに実装されます。
-    </div>
+  <header>
+    <h1>🎴 オリジナルカード応募フォーム</h1>
+    <p>イラストの位置調整や、複数カードのまとめて応募が可能です！</p>
+  </header>
 
-    <div class="form-grid-2">
-      <label>カードの名前 <span class="req">*必須</span>
-        <input id="inName" placeholder="例: 紅蓮の炎帝竜" maxlength="16" oninput="updatePreview()">
-      </label>
-      <label>あなたのニックネーム
-        <input id="inCreator" placeholder="例: ユタファン" maxlength="16">
-      </label>
-    </div>
-
-    <div class="form-grid-3">
-      <label>カード種類
-        <select id="inType" onchange="onTypeChange()">
-          <option value="monster">モンスター（召喚）</option>
-          <option value="weapon">武器（装備）</option>
-          <option value="magic">魔法（使い切り）</option>
-        </select>
-      </label>
-      <label>属性
-        <select id="inElem" onchange="updatePreview()">
-          <option value="fire">🔥 火</option>
-          <option value="water">💧 水</option>
-          <option value="wood">🌿 木</option>
-          <option value="light">✨ 光</option>
-          <option value="dark">💀 闇</option>
-        </select>
-      </label>
-      <label>レアリティ希望
-        <select id="inRarity" onchange="updatePreview()">
-          <option value="1">★1（コモン）</option>
-          <option value="2">★2（レア）</option>
-          <option value="3">★3（スーパーレア）</option>
-        </select>
-      </label>
-    </div>
-
-    <!-- コストと基礎能力 -->
-    <div class="form-grid-3">
-      <label>コスト (消費MP) <span class="req">*必須</span>
-        <input id="inCost" type="number" min="1" max="20" value="4" oninput="updatePreview()">
-      </label>
-      <label id="wrapAtk">攻撃力 (ATK)
-        <input id="inAtk" type="number" min="0" max="30" value="6" oninput="updatePreview()">
-      </label>
-      <label id="wrapHp">体力 (HP)
-        <input id="inHp" type="number" min="1" max="40" value="8" oninput="updatePreview()">
-      </label>
-    </div>
-
-    <!-- 画像アップロード＆絵文字設定 -->
-    <div class="form-grid-2">
-      <label>カードイラスト画像（任意・自動リサイズ）
-        <div style="display:flex; gap:6px; align-items:center;">
-          <input id="inImageFile" type="file" accept="image/*" onchange="handleImageUpload(event)">
-          <button type="button" id="btnClearImg" class="btn sm hidden" onclick="clearUploadedImage()">解除</button>
+  <div class="main-grid">
+    <!-- 左側：入力フォーム -->
+    <div class="form-section">
+      <div class="form-row">
+        <div class="form-group" style="flex:2;">
+          <label>カード名（必須）</label>
+          <input type="text" id="cardName" maxlength="16" placeholder="例：紅蓮の炎竜" oninput="updateLivePreview()">
         </div>
-      </label>
-      <label>代替絵文字（画像がない場合に表示）
-        <input id="inIcon" value="🐉" maxlength="4" oninput="updatePreview()">
-      </label>
+        <div class="form-group">
+          <label>作成者名</label>
+          <input type="text" id="creatorName" maxlength="12" placeholder="あなたの名前">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>カード種類</label>
+          <select id="cardType" onchange="onCardTypeChange()">
+            <option value="monster">召喚（モンスター）</option>
+            <option value="weapon">装備（武器）</option>
+            <option value="magic">魔法（スペル）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>属性</label>
+          <select id="cardElem" onchange="updateLivePreview()">
+            <option value="fire">🔥 火</option>
+            <option value="water">💧 水</option>
+            <option value="wood">🌿 木</option>
+            <option value="light">✨ 光</option>
+            <option value="dark">💀 闇</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>レアリティ</label>
+          <select id="cardRarity" onchange="updateLivePreview()">
+            <option value="1">★1（コモン）</option>
+            <option value="2">★★2（レア）</option>
+            <option value="3">★★★3（ウルトラ）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>消費MP</label>
+          <input type="number" id="cardCostMp" min="0" max="40" value="3" oninput="updateLivePreview()">
+        </div>
+        <div class="form-group" id="atkFieldGroup">
+          <label id="atkLabel">攻撃力 (ATK)</label>
+          <input type="number" id="cardAtk" min="0" max="100" value="10" oninput="updateLivePreview()">
+        </div>
+        <div class="form-group" id="hpFieldGroup">
+          <label>体力 (HP)</label>
+          <input type="number" id="cardHp" min="1" max="100" value="15" oninput="updateLivePreview()">
+        </div>
+        <div class="form-group">
+          <label>代替アイコン</label>
+          <input type="text" id="cardIcon" maxlength="4" value="🐉" oninput="updateLivePreview()">
+        </div>
+      </div>
+
+      <!-- 画像アップロード＆位置・拡大調整 -->
+      <div class="image-adjust-box">
+        <label style="color:var(--gold-color);">
+          🖼️ カードイラスト選択（ドラッグまたはスライダーで位置調整）
+          <input type="file" id="cardImageInput" accept="image/*" onchange="handleCardImageUpload(event)" style="margin-top:6px; display:block; color:#fff;">
+        </label>
+
+        <div class="crop-stage">
+          <div id="imageCropPreviewBox">
+            <img id="previewImageElement" src="" alt="">
+            <span id="previewPlaceholder">画像を選択するとここで位置調整できます</span>
+          </div>
+
+          <div id="imageAdjustControls" class="slider-controls">
+            <div class="slider-row">
+              <span>↔️ 横位置 (X)</span>
+              <input type="range" id="imgPosX" min="-180" max="180" value="0" oninput="updateImagePreviewTransform()">
+            </div>
+            <div class="slider-row">
+              <span>↕️ 縦位置 (Y)</span>
+              <input type="range" id="imgPosY" min="-180" max="180" value="0" oninput="updateImagePreviewTransform()">
+            </div>
+            <div class="slider-row">
+              <span>🔍 拡大率</span>
+              <input type="range" id="imgScale" min="0.2" max="3.0" step="0.05" value="1.0" oninput="updateImagePreviewTransform()">
+            </div>
+            <button type="button" class="btn-sm" onclick="resetImageTransform()">位置・サイズをリセット</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>能力・効果テキスト</label>
+        <textarea id="cardDesc" rows="2" maxlength="80" placeholder="例：召喚時、味方全体のATKを+3する。" oninput="updateLivePreview()"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>フレーバーテキスト（図鑑・拡大時のセリフ）</label>
+        <input type="text" id="cardFlavor" maxlength="60" placeholder="例：その咆哮は山々を揺るがす。" oninput="updateLivePreview()">
+      </div>
+
+      <!-- 送信アクションボタン -->
+      <div class="form-row" style="margin-top:4px;">
+        <button type="button" class="btn btn-queue" onclick="addCardToBatchQueue()">
+          ➕ まとめて送信リストに追加
+        </button>
+        <button type="button" class="btn btn-submit" onclick="submitSingleCardNow()">
+          🚀 この1枚をすぐ応募
+        </button>
+      </div>
     </div>
 
-    <!-- 追加能力欄 -->
-    <label>追加能力（どんな特殊能力・効果を持つか自由に書いてください） <span class="req">*必須</span>
-      <textarea id="inAbility" placeholder="例：&#10;・召喚時、相手のモンスター1体を1ターン行動不能にする。&#10;・このカードが攻撃するとき、別の敵モンスターにも3ダメージを与える。&#10;・装備したモンスターの攻撃力を+5し、受けるダメージを半減する。" oninput="updatePreview()"></textarea>
-    </label>
-
-    <label>カードのセリフ・設定（任意）
-      <input id="inFlavor" placeholder="例: 灼熱の翼を広げ、すべての敵を灰へと変える。" maxlength="50">
-    </label>
-
-    <button id="btnSubmit" class="btn primary" onclick="submitCardIdea()">📩 この内容で運営に送信する</button>
+    <!-- 右側：リアルタイム完成プレビュー -->
+    <div class="preview-section">
+      <div style="font-size:0.85rem; color:var(--cyan-color); font-weight:bold;">📱 カード完成イメージ</div>
+      <div id="liveCardPreview" class="live-card monster">
+        <div class="live-card-top">
+          <span id="prevElem">🔥 火</span>
+          <span id="prevRarity" style="color:var(--gold-color);">★</span>
+        </div>
+        <div id="prevTitle" class="live-card-title">紅蓮の炎竜</div>
+        <div id="prevArt" class="live-card-art">
+          <span style="font-size:2.8rem;">🐉</span>
+        </div>
+        <div class="live-card-stats">
+          <span id="prevCost" style="color:#00adb5;">MP: 3</span>
+          <span id="prevStats" style="color:var(--gold-color);">ATK:10 | HP:15</span>
+        </div>
+        <div id="prevDesc" class="live-card-desc">効果なし</div>
+        <div id="prevFlavor" class="live-card-flavor"></div>
+      </div>
+      <div style="font-size:0.75rem; color:#888; text-align:center; line-height:1.4;">
+        ※送信されたカードは管理者の確認・承認後にゲーム内へ実装されます。
+      </div>
+    </div>
   </div>
 
-  <!-- 仕上がりプレビュー -->
-  <div class="panel preview-area">
-    <h2 style="width:100%;">👁️ プレビュー</h2>
-    <div id="cardPreview" class="card-preview monster"></div>
-    <button class="btn sm" onclick="copyTextFormat()" style="width:100%;">📋 テキスト形式でコピー</button>
+  <!-- 下部：まとめて送信キュー（待機リスト） -->
+  <div id="batchQueueSection">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="color:var(--gold-color); font-size:0.95rem;">📦 まとめて送信待機リスト（<span id="batchQueueCount">0</span>枚）</strong>
+      <button type="button" class="btn-sm" onclick="clearBatchQueue()">すべて削除</button>
+    </div>
+    <div id="batchQueueList" style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;"></div>
+    <button type="button" id="btnSubmitBatchAll" class="btn btn-batch-all" onclick="submitAllBatchCards()">
+      🔥 リスト内のカードをまとめて応募する！
+    </button>
   </div>
-</div>
-
-<!-- 管理者専用：応募一覧パネル（パスコード認証後に表示） -->
-<div id="adminPanel" class="panel admin-section hidden">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <h2>🛡️ 応募された新カード一覧（管理者専用・本編未反映）</h2>
-    <button class="btn sm" onclick="loadSubmissions()">🔄 更新</button>
-  </div>
-  <div id="submissionList" class="submission-grid">読み込み中...</div>
 </div>
 
 <script>
+  // --- Supabase 設定 ---
   const SUPABASE_URL = "https://ytpxddoiinqmugoqpfqi.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0cHhkZG9paW5xbXVnb3FwZnFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NTEwMzQsImV4cCI6MjEwODQyNzAzNH0.uhQuslASZ6TjMihJuaLm81RU7tlophYglEjMNqJ6ChY";
-  const ADMIN_PASSCODE = "Sinn0626";
 
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let supabaseClient = null;
+  try {
+    if (window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+  } catch (e) {
+    console.error("Supabase初期化エラー:", e);
+  }
 
-  let uploadedImageDataUrl = null; // 圧縮済み画像データ（Base64）
+  let uploadedRawImage = null;
+  let batchCardQueue = [];
 
-  const ELEM_INFO = {
-    fire:  { name: "火", icon: "🔥" },
-    water: { name: "水", icon: "💧" },
-    wood:  { name: "木", icon: "🌿" },
-    light: { name: "光", icon: "✨" },
-    dark:  { name: "闇", icon: "💀" }
+  // プレビュー枠内でのマウス・タッチドラッグによる直感的な位置調整
+  (function setupDragCrop() {
+    const box = document.getElementById("imageCropPreviewBox");
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let initPosX = 0, initPosY = 0;
+
+    const startDrag = (clientX, clientY) => {
+      if (!uploadedRawImage) return;
+      isDragging = true;
+      startX = clientX;
+      startY = clientY;
+      initPosX = parseFloat(document.getElementById("imgPosX").value) || 0;
+      initPosY = parseFloat(document.getElementById("imgPosY").value) || 0;
+    };
+
+    const moveDrag = (clientX, clientY) => {
+      if (!isDragging) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      document.getElementById("imgPosX").value = Math.max(-180, Math.min(180, initPosX + dx));
+      document.getElementById("imgPosY").value = Math.max(-180, Math.min(180, initPosY + dy));
+      updateImagePreviewTransform();
+    };
+
+    const endDrag = () => { isDragging = false; };
+
+    box.addEventListener("mousedown", e => startDrag(e.clientX, e.clientY));
+    window.addEventListener("mousemove", e => moveDrag(e.clientX, e.clientY));
+    window.addEventListener("mouseup", endDrag);
+
+    box.addEventListener("touchstart", e => {
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener("touchmove", e => {
+      if (isDragging && e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener("touchend", endDrag);
+  })();
+
+  // カード種類変更時の入力欄切り替え
+  window.onCardTypeChange = function() {
+    const type = document.getElementById("cardType").value;
+    const atkGroup = document.getElementById("atkFieldGroup");
+    const hpGroup = document.getElementById("hpFieldGroup");
+    const atkLabel = document.getElementById("atkLabel");
+
+    if (type === "monster") {
+      atkGroup.style.display = "flex";
+      hpGroup.style.display = "flex";
+      atkLabel.textContent = "攻撃力 (ATK)";
+    } else if (type === "weapon") {
+      atkGroup.style.display = "flex";
+      hpGroup.style.display = "none";
+      atkLabel.textContent = "上昇ATK (+)";
+    } else {
+      atkGroup.style.display = "none";
+      hpGroup.style.display = "none";
+    }
+    updateLivePreview();
   };
 
-  // 画像ファイル選択時に自動でリサイズ＆JPEG圧縮して保存・プレビュー反映
-  function handleImageUpload(event) {
+  // 画像アップロード処理
+  window.handleCardImageUpload = function(event) {
     const file = event.target.files[0];
     if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      alert("画像ファイルを選択してください。");
-      event.target.value = "";
-      return;
-    }
 
     const reader = new FileReader();
     reader.onload = function(e) {
       const img = new Image();
       img.onload = function() {
-        const canvas = document.createElement("canvas");
-        const maxWidth = 320; // カード枠に最適な横幅にリサイズ
-        let width = img.width;
-        let height = img.height;
+        uploadedRawImage = img;
+        const previewEl = document.getElementById("previewImageElement");
+        previewEl.src = e.target.result;
+        previewEl.style.display = "block";
+        document.getElementById("previewPlaceholder").style.display = "none";
+        document.getElementById("imageAdjustControls").style.display = "flex";
 
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, width, height);
-
-        // 容量を抑えるためJPEG品質0.75でBase64化
-        uploadedImageDataUrl = canvas.toDataURL("image/jpeg", 0.75);
-        document.getElementById("btnClearImg").classList.remove("hidden");
-        updatePreview();
+        const fitScale = Math.max(220 / img.width, 120 / img.height);
+        document.getElementById("imgPosX").value = 0;
+        document.getElementById("imgPosY").value = 0;
+        document.getElementById("imgScale").value = fitScale.toFixed(2);
+        updateImagePreviewTransform();
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+  };
+
+  // 画像位置・拡大率の反映
+  window.updateImagePreviewTransform = function() {
+    const previewEl = document.getElementById("previewImageElement");
+    if (!previewEl || !uploadedRawImage) return;
+
+    const x = parseFloat(document.getElementById("imgPosX").value) || 0;
+    const y = parseFloat(document.getElementById("imgPosY").value) || 0;
+    const scale = parseFloat(document.getElementById("imgScale").value) || 1;
+
+    previewEl.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${scale})`;
+    updateLivePreview();
+  };
+
+  window.resetImageTransform = function() {
+    if (!uploadedRawImage) return;
+    const fitScale = Math.max(220 / uploadedRawImage.width, 120 / uploadedRawImage.height);
+    document.getElementById("imgPosX").value = 0;
+    document.getElementById("imgPosY").value = 0;
+    document.getElementById("imgScale").value = fitScale.toFixed(2);
+    updateImagePreviewTransform();
+  };
+
+  // 調整後の位置・サイズそのままをCanvasで切り抜いてBase64書き出し
+  function getCroppedImageDataUrl() {
+    if (!uploadedRawImage) return null;
+
+    const canvas = document.createElement("canvas");
+    const outW = 440; // プレビュー枠(220x120)の2倍解像度
+    const outH = 240;
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#08080c";
+    ctx.fillRect(0, 0, outW, outH);
+
+    const x = parseFloat(document.getElementById("imgPosX").value) || 0;
+    const y = parseFloat(document.getElementById("imgPosY").value) || 0;
+    const scale = parseFloat(document.getElementById("imgScale").value) || 1;
+
+    ctx.save();
+    ctx.translate(outW / 2 + x * 2, outH / 2 + y * 2);
+    ctx.scale(scale * 2, scale * 2);
+    ctx.drawImage(uploadedRawImage, -uploadedRawImage.width / 2, -uploadedRawImage.height / 2);
+    ctx.restore();
+
+    return canvas.toDataURL("image/jpeg", 0.85);
   }
 
-  function clearUploadedImage() {
-    uploadedImageDataUrl = null;
-    document.getElementById("inImageFile").value = "";
-    document.getElementById("btnClearImg").classList.add("hidden");
-    updatePreview();
-  }
+  // 右側の完成カードプレビュー更新
+  window.updateLivePreview = function() {
+    const name = document.getElementById("cardName").value.trim() || "カード名未入力";
+    const type = document.getElementById("cardType").value;
+    const elem = document.getElementById("cardElem").value;
+    const rarity = parseInt(document.getElementById("cardRarity").value) || 1;
+    const costMp = parseInt(document.getElementById("cardCostMp").value) || 0;
+    const atk = parseInt(document.getElementById("cardAtk").value) || 0;
+    const hp = parseInt(document.getElementById("cardHp").value) || 0;
+    const icon = document.getElementById("cardIcon").value.trim() || "⚔️";
+    const desc = document.getElementById("cardDesc").value.trim() || "効果なし";
+    const flavor = document.getElementById("cardFlavor").value.trim();
 
-  function onTypeChange() {
-    const type = document.getElementById("inType").value;
-    const wrapAtk = document.getElementById("wrapAtk");
-    const wrapHp = document.getElementById("wrapHp");
+    const elemLabels = { fire: "🔥 火", water: "💧 水", wood: "🌿 木", light: "✨ 光", dark: "💀 闇" };
+
+    const cardBox = document.getElementById("liveCardPreview");
+    cardBox.className = `live-card ${type}`;
+
+    document.getElementById("prevElem").textContent = elemLabels[elem] || "🔥 火";
+    document.getElementById("prevRarity").textContent = "★".repeat(rarity);
+    document.getElementById("prevTitle").textContent = name;
+    document.getElementById("prevCost").textContent = `MP: ${costMp}`;
+    document.getElementById("prevDesc").textContent = desc;
+    document.getElementById("prevFlavor").textContent = flavor;
 
     if (type === "monster") {
-      wrapAtk.classList.remove("hidden");
-      wrapHp.classList.remove("hidden");
+      document.getElementById("prevStats").textContent = `ATK:${atk} | HP:${hp}`;
     } else if (type === "weapon") {
-      wrapAtk.classList.remove("hidden");
-      wrapHp.classList.add("hidden");
+      document.getElementById("prevStats").textContent = `ATK:+${atk}`;
     } else {
-      wrapAtk.classList.add("hidden");
-      wrapHp.classList.add("hidden");
+      document.getElementById("prevStats").textContent = "魔法カード";
     }
-    updatePreview();
-  }
 
-  function updatePreview() {
-    const name = document.getElementById("inName").value.trim() || "カード名";
-    const type = document.getElementById("inType").value;
-    const elem = document.getElementById("inElem").value;
-    const rarity = parseInt(document.getElementById("inRarity").value) || 1;
-    const cost = document.getElementById("inCost").value || 0;
-    const atk = document.getElementById("inAtk").value || 0;
-    const hp = document.getElementById("inHp").value || 0;
-    const icon = document.getElementById("inIcon").value.trim() || "⚔️";
-    const ability = document.getElementById("inAbility").value.trim() || "（ここに追加能力が表示されます）";
+    const artEl = document.getElementById("prevArt");
+    const cropped = getCroppedImageDataUrl();
+    if (cropped) {
+      artEl.innerHTML = `<img src="${cropped}" alt="preview">`;
+    } else {
+      artEl.innerHTML = `<span style="font-size:2.8rem;">${icon}</span>`;
+    }
+  };
 
-    const e = ELEM_INFO[elem] || { name: "無", icon: "⚪" };
-    const box = document.getElementById("cardPreview");
-    box.className = `card-preview ${type}`;
+  // フォーム内容から1枚分の送信データを生成
+  function collectFormCardData() {
+    const name = document.getElementById("cardName").value.trim();
+    if (!name) {
+      alert("カード名を入力してください！");
+      return null;
+    }
 
-    let statsHTML = "";
-    if (type === "monster") statsHTML = `<div class="cp-stats">ATK: ${atk} / HP: ${hp}</div>`;
-    else if (type === "weapon") statsHTML = `<div class="cp-stats">装備ボーナス ATK: +${atk}</div>`;
+    const creator = document.getElementById("creatorName").value.trim();
+    const type = document.getElementById("cardType").value;
+    const elem = document.getElementById("cardElem").value;
+    const rarity = parseInt(document.getElementById("cardRarity").value) || 1;
+    const costMp = parseInt(document.getElementById("cardCostMp").value) || 0;
+    const atk = parseInt(document.getElementById("cardAtk").value) || 0;
+    const hp = parseInt(document.getElementById("cardHp").value) || 0;
+    const icon = document.getElementById("cardIcon").value.trim() || "⚔️";
+    const descText = document.getElementById("cardDesc").value.trim();
+    const rawFlavor = document.getElementById("cardFlavor").value.trim();
+    const flavor = creator ? `${rawFlavor} (考案: ${creator})`.trim() : rawFlavor;
+    const croppedImg = getCroppedImageDataUrl();
 
-    const artHTML = uploadedImageDataUrl
-      ? `<div class="cp-art"><img src="${uploadedImageDataUrl}" alt="${name}"></div>`
-      : `<div class="cp-art">${icon}</div>`;
-
-    const typeLabel = type === "monster" ? "召喚" : type === "weapon" ? "装備" : "魔法";
-
-    box.innerHTML = `
-      <div class="cp-top">
-        <span>${e.icon} ${e.name}</span>
-        <span class="cp-rarity">${"★".repeat(rarity)}</span>
-      </div>
-      <div class="cp-name">${name}</div>
-      ${artHTML}
-      <div class="cp-cost">コスト MP: ${cost}</div>
-      ${statsHTML}
-      <div class="cp-ability">${ability}</div>
-      <div class="cp-type">${typeLabel}</div>
-    `;
-  }
-
-  // 運営に送信（ゲーム本編には反映されない応募データとして保存）
-  async function submitCardIdea() {
-    const name = document.getElementById("inName").value.trim();
-    const ability = document.getElementById("inAbility").value.trim();
-    if (!name) return alert("カードの名前を入力してください。");
-    if (!ability) return alert("追加能力の欄にどんな能力かを入力してください。");
-
-    const btn = document.getElementById("btnSubmit");
-    btn.disabled = true;
-    btn.textContent = "送信中...";
-
-    const type = document.getElementById("inType").value;
-    const payload = {
-      id: "IDEA_" + Date.now().toString(36).toUpperCase(),
+    return {
+      id: "CUSTOM_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6).toUpperCase(),
       name: name,
       type: type,
-      elem: document.getElementById("inElem").value,
-      rarity: parseInt(document.getElementById("inRarity").value) || 1,
-      cost_mp: parseInt(document.getElementById("inCost").value) || 1,
-      atk: type === "magic" ? 0 : (parseInt(document.getElementById("inAtk").value) || 0),
-      hp: type === "monster" ? (parseInt(document.getElementById("inHp").value) || 1) : 0,
-      icon: document.getElementById("inIcon").value.trim() || "⚔️",
-      image: uploadedImageDataUrl || null,
-      desc_text: ability,
-      flavor: document.getElementById("inFlavor").value.trim() || "",
-      creator_name: document.getElementById("inCreator").value.trim() || "匿名プレイヤー",
-      is_approved: false // 絶対に自動反映させない
+      elem: elem,
+      rarity: rarity,
+      cost_mp: costMp,
+      atk: type === "magic" ? 0 : atk,
+      hp: type === "monster" ? hp : 0,
+      icon: icon,
+      image: croppedImg,
+      desc_text: descText,
+      flavor: flavor,
+      is_approved: false
     };
-
-    const { error } = await supabaseClient.from("custom_cards").insert([payload]);
-    btn.disabled = false;
-    btn.textContent = "📩 この内容で運営に送信する";
-
-    if (error) {
-      alert("送信エラーが発生しました: " + error.message);
-    } else {
-      alert("🎉 カードアイデア（画像含む）を送信しました！\n運営の審査をお待ちください。（ゲーム内にはまだ反映されません）");
-      document.getElementById("inName").value = "";
-      document.getElementById("inAbility").value = "";
-      document.getElementById("inFlavor").value = "";
-      clearUploadedImage();
-      updatePreview();
-    }
   }
 
-  function copyTextFormat() {
-    const name = document.getElementById("inName").value.trim() || "未入力";
-    const type = document.getElementById("inType").value;
-    const elem = ELEM_INFO[document.getElementById("inElem").value]?.name || "";
-    const cost = document.getElementById("inCost").value;
-    const atk = document.getElementById("inAtk").value;
-    const hp = document.getElementById("inHp").value;
-    const ability = document.getElementById("inAbility").value.trim();
+  // 連続入力用にフォームをリセット（作成者名は維持）
+  function resetCardInputForm() {
+    document.getElementById("cardName").value = "";
+    document.getElementById("cardDesc").value = "";
+    document.getElementById("cardFlavor").value = "";
+    document.getElementById("cardImageInput").value = "";
 
-    const text = `【新カード応募】\nカード名: ${name}\n種類: ${type} / 属性: ${elem} / コスト: MP${cost}\n基礎能力: ${type === 'monster' ? `ATK:${atk} / HP:${hp}` : type === 'weapon' ? `ATK:+${atk}` : 'なし'}\n画像添付: ${uploadedImageDataUrl ? 'あり' : 'なし'}\n追加能力:\n${ability}`;
-    navigator.clipboard.writeText(text);
-    alert("応募テキストをコピーしました！");
+    uploadedRawImage = null;
+    const previewEl = document.getElementById("previewImageElement");
+    previewEl.src = "";
+    previewEl.style.display = "none";
+    document.getElementById("previewPlaceholder").style.display = "flex";
+    document.getElementById("imageAdjustControls").style.display = "none";
+    updateLivePreview();
   }
 
-  // 管理者確認画面の開閉
-  function toggleAdminPanel() {
-    const panel = document.getElementById("adminPanel");
-    if (!panel.classList.contains("hidden")) {
-      panel.classList.add("hidden");
-      return;
-    }
-    const pass = prompt("管理者パスコードを入力してください:");
-    if (pass === ADMIN_PASSCODE) {
-      panel.classList.remove("hidden");
-      loadSubmissions();
-    } else if (pass !== null) {
-      alert("パスコードが正しくありません。");
-    }
-  }
+  // まとめて送信リストに追加
+  window.addCardToBatchQueue = function() {
+    const cardData = collectFormCardData();
+    if (!cardData) return;
 
-  // 応募一覧の読み込み（管理者のみ閲覧）
-  async function loadSubmissions() {
-    const list = document.getElementById("submissionList");
-    list.innerHTML = "読み込み中...";
+    batchCardQueue.push(cardData);
+    renderBatchQueue();
+    resetCardInputForm();
+  };
 
-    const { data, error } = await supabaseClient
-      .from("custom_cards")
-      .select("*")
-      .eq("is_approved", false);
+  function renderBatchQueue() {
+    const section = document.getElementById("batchQueueSection");
+    const listEl = document.getElementById("batchQueueList");
+    const countEl = document.getElementById("batchQueueCount");
 
-    if (error) {
-      list.innerHTML = "取得エラー: " + error.message;
+    if (batchCardQueue.length === 0) {
+      section.style.display = "none";
       return;
     }
 
-    if (!data || data.length === 0) {
-      list.innerHTML = "現在、新しい応募はありません。";
-      return;
-    }
+    section.style.display = "flex";
+    countEl.textContent = batchCardQueue.length;
+    listEl.innerHTML = "";
 
-    list.innerHTML = "";
-    data.forEach(item => {
-      const e = ELEM_INFO[item.elem] || { name: "無", icon: "⚪" };
-      const div = document.createElement("div");
-      div.className = "sub-item";
+    const elemIcons = { fire: "🔥", water: "💧", wood: "🌿", light: "✨", dark: "💀" };
+    const typeNames = { monster: "召喚", weapon: "装備", magic: "魔法" };
 
-      const imgTag = item.image
-        ? `<img src="${item.image}" class="sub-img" alt="${item.name}">`
-        : "";
+    batchCardQueue.forEach((c, idx) => {
+      const row = document.createElement("div");
+      row.className = "queue-item";
 
-      div.innerHTML = `
-        <div style="font-weight:bold; font-size:1rem; color:#ffd700;">${item.icon || "⚔️"} ${item.name}</div>
-        ${imgTag}
-        <div style="color:#00fff5;">コスト: MP ${item.cost_mp} / 属性: ${e.icon}${e.name} / ★${item.rarity}</div>
-        <div>基礎能力: ${item.type === 'monster' ? `ATK:${item.atk} / HP:${item.hp}` : item.type === 'weapon' ? `ATK:+${item.atk}` : '魔法カード'}</div>
-        <div style="background:#1b1e2e; padding:6px; border-radius:4px; white-space:pre-wrap; color:#fff;"><strong>追加能力:</strong>\n${item.desc_text}</div>
-        <div style="color:#888; font-size:0.75rem;">投稿者: ${item.creator_name || "匿名"}</div>
-        <div style="display:flex; gap:6px; margin-top:4px;">
-          ${item.image ? `<a href="${item.image}" download="${item.name}.jpg" class="btn sm" style="flex:1; text-align:center; text-decoration:none;">💾 画像保存</a>` : ""}
-          <button class="btn sm" style="flex:1; border-color:#ff4444; color:#ff8888;" onclick="deleteIdea('${item.id}', '${item.name}')">🗑️ 削除</button>
+      const thumbHTML = c.image
+        ? `<img src="${c.image}" style="width:54px; height:32px; object-fit:cover; border-radius:4px; flex-shrink:0;">`
+        : `<span style="font-size:1.4rem; width:54px; text-align:center; flex-shrink:0;">${c.icon}</span>`;
+
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
+          ${thumbHTML}
+          <div style="font-size:0.85rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            <strong>${elemIcons[c.elem] || ""} ${c.name}</strong>
+            <span style="color:#aaa; font-size:0.75rem; margin-left:6px;">[${typeNames[c.type]} / MP:${c.cost_mp} / ★${c.rarity}]</span>
+          </div>
         </div>
+        <button type="button" onclick="removeFromBatchQueue(${idx})" style="background:#e94560; color:#fff; border:none; border-radius:4px; padding:4px 10px; font-size:0.75rem; cursor:pointer; flex-shrink:0;">削除</button>
       `;
-      list.appendChild(div);
+      listEl.appendChild(row);
     });
   }
 
-  async function deleteIdea(id, name) {
-    if (!confirm(`【${name}】をリストから削除しますか？`)) return;
-    await supabaseClient.from("custom_cards").delete().eq("id", id);
-    loadSubmissions();
-  }
+  window.removeFromBatchQueue = function(index) {
+    batchCardQueue.splice(index, 1);
+    renderBatchQueue();
+  };
 
-  updatePreview();
+  window.clearBatchQueue = function() {
+    if (!confirm("待機リストのカードをすべて削除しますか？")) return;
+    batchCardQueue = [];
+    renderBatchQueue();
+  };
+
+  // リスト内のカードをまとめてSupabaseへ送信
+  window.submitAllBatchCards = async function() {
+    if (batchCardQueue.length === 0) return;
+    if (!supabaseClient) return alert("Supabaseに接続されていません。");
+
+    const btn = document.getElementById("btnSubmitBatchAll");
+    btn.disabled = true;
+    btn.textContent = "送信中...";
+
+    try {
+      const { error } = await supabaseClient
+        .from('custom_cards')
+        .insert(batchCardQueue);
+
+      if (error) {
+        alert("一括送信エラー: " + error.message);
+      } else {
+        alert(`🎉 ${batchCardQueue.length} 枚のカードをまとめて応募しました！\n管理者の承認後にゲームへ実装されます。`);
+        batchCardQueue = [];
+        renderBatchQueue();
+      }
+    } catch (e) {
+      console.error(e);
+      alert("通信エラーが発生しました。");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔥 リスト内のカードをまとめて応募する！";
+    }
+  };
+
+  // この1枚をすぐに応募
+  window.submitSingleCardNow = async function() {
+    const cardData = collectFormCardData();
+    if (!cardData) return;
+    if (!supabaseClient) return alert("Supabaseに接続されていません。");
+
+    try {
+      const { error } = await supabaseClient
+        .from('custom_cards')
+        .insert([cardData]);
+
+      if (error) {
+        alert("送信エラー: " + error.message);
+      } else {
+        alert(`🎉【${cardData.name}】を応募しました！\n管理者の承認後にゲームへ実装されます。`);
+        resetCardInputForm();
+      }
+    } catch (e) {
+      console.error(e);
+      alert("通信エラーが発生しました。");
+    }
+  };
+
+  // 初期プレビュー描画
+  updateLivePreview();
 </script>
 </body>
 </html>
