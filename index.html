@@ -1,491 +1,518 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>赤城カード対戦</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>赤城ユタカードバトル - 新カードアイデア応募サイト</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #0c0f12; color: #fff; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: hidden; touch-action: none; }
-    
-    .screen { display: none; width: 100vw; height: 100vh; flex-direction: column; }
-    .screen.active { display: flex; }
+    :root {
+      --bg-color: #0f111a;
+      --panel-bg: #191c2b;
+      --input-bg: #10121c;
+      --accent-color: #e94560;
+      --gold-color: #ffd700;
+      --cyan-color: #00fff5;
+      --text-color: #e6e6e6;
+    }
 
-    /* モード選択画面 */
-    #modeScreen { justify-content: center; align-items: center; background: radial-gradient(circle, #1a0000 0%, #050000 100%); }
-    .title-logo { font-size: 32px; font-weight: bold; color: #ff3333; text-shadow: 0 0 15px #ff0000; margin-bottom: 20px; letter-spacing: 4px; text-align: center; }
-    .btn-group { display: flex; flex-direction: column; gap: 10px; width: 300px; }
-    .btn { padding: 12px; background: #1a232a; border: 1px solid #ff3333; color: #fff; font-weight: bold; font-size: 14px; border-radius: 4px; cursor: pointer; text-align: center; transition: 0.2s; }
-    .btn:hover { background: #ff3333; color: #000; box-shadow: 0 0 10px #ff0000; }
-    .btn.cpu-btn { background: #1f3a2b; border-color: #2ecc71; }
-    .btn.cpu-btn:hover { background: #2ecc71; color: #000; box-shadow: 0 0 10px #2ecc71; }
-    
-    .rank-box { background: rgba(255, 255, 255, 0.05); border: 1px solid #333; padding: 10px; border-radius: 6px; display: flex; flex-direction: column; gap: 6px; }
-    .room-input { padding: 8px; background: #000; border: 1px solid #ff3333; color: #ff8c00; font-weight: bold; text-align: center; border-radius: 4px; font-size: 14px; }
-    .input-label { font-size: 11px; color: #aaa; text-align: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
 
-    /* ロビー画面 */
-    #lobbyScreen { justify-content: center; align-items: center; background: #111; }
-    .loading-spinner { width: 45px; height: 45px; border: 4px solid #333; border-top: 4px solid #ff3333; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    header {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2d324a;
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
-    /* カスタム編成画面 */
-    #customScreen { background: #12161a; padding: 15px; flex-direction: column; }
-    .custom-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px; }
-    .deck-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
-    .slot-box { background: #1e2530; border: 1px dashed #4a5c6e; padding: 10px; border-radius: 6px; text-align: center; cursor: pointer; min-height: 80px; font-size: 11px; }
-    .slot-box.filled { border-style: solid; border-color: #ff3333; background: #2a1515; }
-    .card-pool { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0; border-top: 1px solid #333; }
-    .card-item { min-width: 100px; height: 110px; background: #222b35; border: 1px solid #4a5c6e; border-radius: 4px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; font-size: 10px; }
-    .card-item:hover { border-color: #00ffcc; }
+    header h1 {
+      color: var(--gold-color);
+      font-size: 1.4rem;
+    }
 
-    /* 戦闘画面 */
-    #battleScreen { flex-direction: column; }
-    #header { height: 40px; background: #1a0000; border-bottom: 2px solid #8b0000; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; }
-    #title { font-weight: bold; font-size: 15px; color: #ff3333; }
-    #canvas { flex: 1; background: radial-gradient(circle, #1a232a 0%, #0d1216 100%); cursor: crosshair; }
-    #uiPanel { height: 130px; background: #14171a; border-top: 2px solid #333; display: flex; flex-direction: column; align-items: center; padding: 8px; }
-    #manaContainer { width: 90%; height: 12px; background: #222; border: 1px solid #444; border-radius: 6px; overflow: hidden; margin-bottom: 8px; position: relative; }
-    #manaFill { width: 0%; height: 100%; background: linear-gradient(90deg, #ff8c00, #ff0055); }
-    #manaText { position: absolute; width: 100%; text-align: center; font-size: 9px; line-height: 12px; font-weight: bold; }
-    #cardDeck { display: flex; gap: 10px; }
-    .battle-card { width: 85px; height: 90px; background: #222b35; border: 2px solid #4a5c6e; border-radius: 6px; padding: 5px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; }
-    .battle-card.selected { border-color: #ff3333; background: #3d2222; box-shadow: 0 0 10px rgba(255,51,51,0.5); }
+    .sub-note {
+      font-size: 0.8rem;
+      color: #aaa;
+    }
 
-    /* カード排出（リザルト）画面 */
-    #rewardScreen { justify-content: center; align-items: center; background: radial-gradient(circle, #1c2630 0%, #090c0f 100%); }
-    .result-title { font-size: 28px; font-weight: bold; color: #ffcc00; text-shadow: 0 0 10px #ffaa00; margin-bottom: 20px; }
-    .dispenser-container { position: relative; width: 180px; height: 250px; perspective: 1000px; margin-bottom: 25px; }
-    .dispenser-card { width: 100%; height: 100%; background: linear-gradient(135deg, #2b3847 0%, #151c24 100%); border: 3px solid #ffcc00; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; padding: 15px; box-shadow: 0 0 25px rgba(255, 204, 0, 0.4); text-align: center; }
-    .dispenser-card.face-down { background: repeating-linear-gradient(45deg, #1f2937, #1f2937 10px, #111827 10px, #111827 20px); border-color: #4a5c6e; box-shadow: 0 0 10px rgba(0,0,0,0.8); }
-    .dispenser-card.face-down * { display: none; }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 20px;
+      width: 100%;
+      max-width: 860px;
+    }
+
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid #2d324a;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel h2 {
+      font-size: 1.05rem;
+      color: var(--cyan-color);
+      border-bottom: 1px solid #2d324a;
+      padding-bottom: 8px;
+    }
+
+    .notice-box {
+      background: rgba(255, 215, 0, 0.08);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      color: #ffe57f;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: #c5c9d6;
+      font-weight: bold;
+    }
+
+    label span.req {
+      color: #ff6b81;
+      font-size: 0.72rem;
+      margin-left: 4px;
+    }
+
+    input, select, textarea {
+      background: var(--input-bg);
+      border: 1px solid #3a405a;
+      color: #fff;
+      padding: 9px 11px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cyan-color);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.5;
+    }
+
+    /* カードプレビュー */
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-preview {
+      width: 245px;
+      height: 340px;
+      background: #232638;
+      border: 3px solid var(--gold-color);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-preview.monster { border-color: var(--gold-color); background: #2d231a; }
+    .card-preview.weapon { border-color: #e94560; background: #2a1820; }
+    .card-preview.magic { border-color: #00adb5; background: #16262e; }
+
+    .cp-top { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: bold; }
+    .cp-rarity { color: var(--gold-color); }
+    .cp-name { font-size: 1.05rem; font-weight: bold; color: #fff; word-break: break-all; }
+    .cp-art {
+      height: 90px;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+    }
+    .cp-cost { font-size: 0.85rem; color: #00fff5; font-weight: bold; }
+    .cp-stats { font-size: 0.95rem; color: var(--gold-color); font-weight: bold; }
+    .cp-ability {
+      font-size: 0.76rem;
+      color: #f0f0f0;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px;
+      border-radius: 5px;
+      min-height: 54px;
+      max-height: 68px;
+      overflow-y: auto;
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+    .cp-type {
+      align-self: flex-end;
+      font-size: 0.7rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #282c40;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: 0.2s;
+    }
+    .btn:hover { background: #363c56; }
+    .btn.primary { background: var(--accent-color); border-color: #ff2e63; }
+    .btn.primary:hover { background: #ff2e63; }
+    .btn.sm { padding: 6px 12px; font-size: 0.8rem; }
+
+    /* 管理者審査エリア */
+    .admin-section {
+      width: 100%;
+      max-width: 860px;
+    }
+    .submission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .sub-item {
+      background: #121420;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- 1. モード選択画面 -->
-  <div id="modeScreen" class="screen active">
-    <div class="title-logo">赤城カード対戦</div>
-    <div class="btn-group">
-      <div class="btn" onclick="openDeckCustom()">作戦部隊編成</div>
-      
-      <!-- CPU対戦ボタン -->
-      <div class="btn cpu-btn" onclick="startCpuBattle()">CPU演習戦 (SOLO)</div>
+<header>
+  <div>
+    <h1>🎴 赤城ユタカードバトル 新カード応募フォーム</h1>
+    <div class="sub-note">あなたの考えたオリジナルカードを運営に送ろう！</div>
+  </div>
+  <button id="btnAdminToggle" class="btn sm" onclick="toggleAdminPanel()">⚙️ 管理者確認画面</button>
+</header>
 
-      <!-- ランクマッチ設定エリア -->
-      <div class="rank-box">
-        <div class="input-label">【 部屋番号指定ランクマッチ 】<br>※未入力の場合はフリーランクマッチ</div>
-        <input type="text" id="rankRoomInput" class="room-input" placeholder="部屋番号を入力 (任意4桁)" maxlength="4">
-        <div class="btn" style="background:#8b0000;" onclick="startRankMatch()">ランクマッチ開始</div>
+<div class="container">
+  <!-- 入力フォーム -->
+  <div class="panel">
+    <h2>📝 カード情報入力</h2>
+    <div class="notice-box">
+      ※ ここで投稿したカードは<strong>ゲームには直接反映されません</strong>。運営が内容・バランスを審査し、採用されたカードのみ後日ゲームに実装されます。
+    </div>
+
+    <div class="form-grid-2">
+      <label>カードの名前 <span class="req">*必須</span>
+        <input id="inName" placeholder="例: 紅蓮の炎帝竜" maxlength="16" oninput="updatePreview()">
+      </label>
+      <label>あなたのニックネーム
+        <input id="inCreator" placeholder="例: ユタファン" maxlength="16">
+      </label>
+    </div>
+
+    <div class="form-grid-3">
+      <label>カード種類
+        <select id="inType" onchange="onTypeChange()">
+          <option value="monster">モンスター（召喚）</option>
+          <option value="weapon">武器（装備）</option>
+          <option value="magic">魔法（使い切り）</option>
+        </select>
+      </label>
+      <label>属性
+        <select id="inElem" onchange="updatePreview()">
+          <option value="fire">🔥 火</option>
+          <option value="water">💧 水</option>
+          <option value="wood">🌿 木</option>
+          <option value="light">✨ 光</option>
+          <option value="dark">💀 闇</option>
+        </select>
+      </label>
+      <label>レアリティ希望
+        <select id="inRarity" onchange="updatePreview()">
+          <option value="1">★1（コモン）</option>
+          <option value="2">★2（レア）</option>
+          <option value="3">★3（スーパーレア）</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- コストと基礎能力 -->
+    <div class="form-grid-3">
+      <label>コスト (消費MP) <span class="req">*必須</span>
+        <input id="inCost" type="number" min="1" max="20" value="4" oninput="updatePreview()">
+      </label>
+      <label id="wrapAtk">攻撃力 (ATK)
+        <input id="inAtk" type="number" min="0" max="30" value="6" oninput="updatePreview()">
+      </label>
+      <label id="wrapHp">体力 (HP)
+        <input id="inHp" type="number" min="1" max="40" value="8" oninput="updatePreview()">
+      </label>
+    </div>
+
+    <label>イメージ絵文字（1文字）
+      <input id="inIcon" value="🐉" maxlength="4" style="max-width: 100px;" oninput="updatePreview()">
+    </label>
+
+    <!-- 追加能力欄 -->
+    <label>追加能力（どんな特殊能力・効果を持つか自由に書いてください） <span class="req">*必須</span>
+      <textarea id="inAbility" placeholder="例：&#10;・召喚時、相手のモンスター1体を1ターン行動不能にする。&#10;・このカードが攻撃するとき、別の敵モンスターにも3ダメージを与える。&#10;・装備したモンスターの攻撃力を+5し、受けるダメージを半減する。" oninput="updatePreview()"></textarea>
+    </label>
+
+    <label>カードのセリフ・設定（任意）
+      <input id="inFlavor" placeholder="例: 灼熱の翼を広げ、すべての敵を灰へと変える。" maxlength="50">
+    </label>
+
+    <button class="btn primary" onclick="submitCardIdea()">📩 この内容で運営に送信する</button>
+  </div>
+
+  <!-- 仕上がりプレビュー -->
+  <div class="panel preview-area">
+    <h2 style="width:100%;">👁️ プレビュー</h2>
+    <div id="cardPreview" class="card-preview monster"></div>
+    <button class="btn sm" onclick="copyTextFormat()" style="width:100%;">📋 テキスト形式でコピー</button>
+  </div>
+</div>
+
+<!-- 管理者専用：応募一覧パネル（パスコード認証後に表示） -->
+<div id="adminPanel" class="panel admin-section hidden">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>🛡️ 応募された新カード一覧（管理者専用・本編未反映）</h2>
+    <button class="btn sm" onclick="loadSubmissions()">🔄 更新</button>
+  </div>
+  <div id="submissionList" class="submission-grid">読み込み中...</div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://ytpxddoiinqmugoqpfqi.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0cHhkZG9paW5xbXVnb3FwZnFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NTEwMzQsImV4cCI6MjEwODQyNzAzNH0.uhQuslASZ6TjMihJuaLm81RU7tlophYglEjMNqJ6ChY";
+  const ADMIN_PASSCODE = "Sinn0626";
+
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const ELEM_INFO = {
+    fire:  { name: "火", icon: "🔥" },
+    water: { name: "水", icon: "💧" },
+    wood:  { name: "木", icon: "🌿" },
+    light: { name: "光", icon: "✨" },
+    dark:  { name: "闇", icon: "💀" }
+  };
+
+  function onTypeChange() {
+    const type = document.getElementById("inType").value;
+    const wrapAtk = document.getElementById("wrapAtk");
+    const wrapHp = document.getElementById("wrapHp");
+
+    if (type === "monster") {
+      wrapAtk.classList.remove("hidden");
+      wrapHp.classList.remove("hidden");
+    } else if (type === "weapon") {
+      wrapAtk.classList.remove("hidden");
+      wrapHp.classList.add("hidden");
+    } else {
+      wrapAtk.classList.add("hidden");
+      wrapHp.classList.add("hidden");
+    }
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const name = document.getElementById("inName").value.trim() || "カード名";
+    const type = document.getElementById("inType").value;
+    const elem = document.getElementById("inElem").value;
+    const rarity = parseInt(document.getElementById("inRarity").value) || 1;
+    const cost = document.getElementById("inCost").value || 0;
+    const atk = document.getElementById("inAtk").value || 0;
+    const hp = document.getElementById("inHp").value || 0;
+    const icon = document.getElementById("inIcon").value.trim() || "⚔️";
+    const ability = document.getElementById("inAbility").value.trim() || "（ここに追加能力が表示されます）";
+
+    const e = ELEM_INFO[elem] || { name: "無", icon: "⚪" };
+    const box = document.getElementById("cardPreview");
+    box.className = `card-preview ${type}`;
+
+    let statsHTML = "";
+    if (type === "monster") statsHTML = `<div class="cp-stats">ATK: ${atk} / HP: ${hp}</div>`;
+    else if (type === "weapon") statsHTML = `<div class="cp-stats">装備ボーナス ATK: +${atk}</div>`;
+
+    const typeLabel = type === "monster" ? "召喚" : type === "weapon" ? "装備" : "魔法";
+
+    box.innerHTML = `
+      <div class="cp-top">
+        <span>${e.icon} ${e.name}</span>
+        <span class="cp-rarity">${"★".repeat(rarity)}</span>
       </div>
-    </div>
-  </div>
+      <div class="cp-name">${name}</div>
+      <div class="cp-art">${icon}</div>
+      <div class="cp-cost">コスト MP: ${cost}</div>
+      ${statsHTML}
+      <div class="cp-ability">${ability}</div>
+      <div class="cp-type">${typeLabel}</div>
+    `;
+  }
 
-  <!-- 2. マッチング待ちロビー画面 -->
-  <div id="lobbyScreen" class="screen">
-    <div class="loading-spinner"></div>
-    <div id="lobbyStatus" style="font-size: 16px; font-weight: bold; text-align: center; line-height: 1.5;"></div>
-    <div style="margin-top: 25px;" class="btn" onclick="cancelMatching()">検索キャンセル</div>
-  </div>
+  // 運営に送信（ゲーム本編には反映されない応募データとして保存）
+  async function submitCardIdea() {
+    const name = document.getElementById("inName").value.trim();
+    const ability = document.getElementById("inAbility").value.trim();
+    if (!name) return alert("カードの名前を入力してください。");
+    if (!ability) return alert("追加能力の欄にどんな能力かを入力してください。");
 
-  <!-- 3. カスタム編成画面 -->
-  <div id="customScreen" class="screen">
-    <div class="custom-header">
-      <h2>作戦部隊編成</h2>
-      <div>総コスト: <span id="totalCapDisplay" style="color:#ff8c00; font-weight:bold;">0</span> / 10</div>
-    </div>
-    <div class="deck-slots">
-      <div class="slot-box" id="slot-unit" onclick="selectSlotType('units')">【機体カード】<br><span id="slot-unit-name">未設定</span></div>
-      <div class="slot-box" id="slot-tactic" onclick="selectSlotType('tactics')">【作戦カード】<br><span id="slot-tactic-name">未設定</span></div>
-      <div class="slot-box" id="slot-weapon" onclick="selectSlotType('weapons')">【兵装カード】<br><span id="slot-weapon-name">未設定</span></div>
-    </div>
-    <div style="font-size: 12px; color: #888; margin-bottom: 5px;" id="poolCategoryTitle">選択可能なカード</div>
-    <div class="card-pool" id="cardPool"></div>
-    <div style="margin-top: auto; display: flex; gap: 10px;">
-      <div class="btn" style="flex:1" onclick="showScreen('modeScreen')">戻る</div>
-      <div class="btn" style="flex:1; background:#008855; border-color:#00ffcc;" onclick="saveDeck()">編成完了</div>
-    </div>
-  </div>
+    const type = document.getElementById("inType").value;
+    const payload = {
+      id: "IDEA_" + Date.now().toString(36).toUpperCase(),
+      name: name,
+      type: type,
+      elem: document.getElementById("inElem").value,
+      rarity: parseInt(document.getElementById("inRarity").value) || 1,
+      cost_mp: parseInt(document.getElementById("inCost").value) || 1,
+      atk: type === "magic" ? 0 : (parseInt(document.getElementById("inAtk").value) || 0),
+      hp: type === "monster" ? (parseInt(document.getElementById("inHp").value) || 1) : 0,
+      icon: document.getElementById("inIcon").value.trim() || "⚔️",
+      desc_text: ability,
+      flavor: document.getElementById("inFlavor").value.trim() || "",
+      creator_name: document.getElementById("inCreator").value.trim() || "匿名プレイヤー",
+      is_approved: false // 絶対に自動反映させない
+    };
 
-  <!-- 4. 戦闘画面 -->
-  <div id="battleScreen" class="screen">
-    <div id="header">
-      <div id="title">赤城カード対戦 - BATTLE</div>
-      <div id="battleStatus" style="font-size: 12px; color: #aaa;">交戦中</div>
-    </div>
-    <canvas id="canvas"></canvas>
-    <div id="uiPanel">
-      <div id="manaContainer">
-        <div id="manaFill"></div>
-        <div id="manaText">戦術ゲージ (CAP)</div>
-      </div>
-      <div id="cardDeck"></div>
-    </div>
-  </div>
+    const { error } = await supabaseClient.from("custom_cards").insert([payload]);
+    if (error) {
+      alert("送信エラーが発生しました: " + error.message);
+    } else {
+      alert("🎉 カードアイデアを送信しました！\n運営の審査をお待ちください。（ゲーム内にはまだ反映されません）");
+      document.getElementById("inName").value = "";
+      document.getElementById("inAbility").value = "";
+      document.getElementById("inFlavor").value = "";
+      updatePreview();
+    }
+  }
 
-  <!-- 5. カード排出（リザルト）画面 -->
-  <div id="rewardScreen" class="screen">
-    <div class="result-title" id="resultTitle">作戦完了！</div>
-    <div style="font-size: 13px; color: #aaa; margin-bottom: 15px;">戦果報酬：新規カード1枚排出</div>
+  function copyTextFormat() {
+    const name = document.getElementById("inName").value.trim() || "未入力";
+    const type = document.getElementById("inType").value;
+    const elem = ELEM_INFO[document.getElementById("inElem").value]?.name || "";
+    const cost = document.getElementById("inCost").value;
+    const atk = document.getElementById("inAtk").value;
+    const hp = document.getElementById("inHp").value;
+    const ability = document.getElementById("inAbility").value.trim();
 
-    <div class="dispenser-container">
-      <div class="dispenser-card face-down" id="rewardCard">
-        <div id="rewardCategory" style="font-size: 11px; color: #ff8c00; font-weight: bold;"></div>
-        <div id="rewardName" style="font-size: 16px; font-weight: bold; margin: 15px 0;"></div>
-        <div id="rewardCap" style="font-size: 12px; color: #00ffcc;"></div>
-        <div id="rewardDesc" style="font-size: 11px; color: #bbb; text-align: left; margin-top: 10px;"></div>
-      </div>
-    </div>
+    const text = `【新カード応募】\nカード名: ${name}\n種類: ${type} / 属性: ${elem} / コスト: MP${cost}\n基礎能力: ${type === 'monster' ? `ATK:${atk} / HP:${hp}` : type === 'weapon' ? `ATK:+${atk}` : 'なし'}\n追加能力:\n${ability}`;
+    navigator.clipboard.writeText(text);
+    alert("応募テキストをコピーしました！");
+  }
 
-    <div class="btn" id="claimBtn" style="width: 200px; background: #ff8c00; border-color: #ffaa00;" onclick="revealCard()">カードを排出する</div>
-  </div>
+  // 管理者確認画面の開閉
+  function toggleAdminPanel() {
+    const panel = document.getElementById("adminPanel");
+    if (!panel.classList.contains("hidden")) {
+      panel.classList.add("hidden");
+      return;
+    }
+    const pass = prompt("管理者パスコードを入力してください:");
+    if (pass === ADMIN_PASSCODE) {
+      panel.classList.remove("hidden");
+      loadSubmissions();
+    } else if (pass !== null) {
+      alert("パスコードが正しくありません。");
+    }
+  }
 
-  <script src="cards-data.js"></script>
+  // 応募一覧の読み込み（管理者のみ閲覧）
+  async function loadSubmissions() {
+    const list = document.getElementById("submissionList");
+    list.innerHTML = "読み込み中...";
 
-  <script>
-    let myDeck = { unit: null, tactic: null, weapon: null };
-    let activeSlotType = 'units';
-    let mana = 0, selectedCard = null;
-    let units = [], enemies = [];
-    let selectedUnit = null, isDragging = false;
-    let droppedCard = null;
+    const { data, error } = await supabaseClient
+      .from("custom_cards")
+      .select("*")
+      .eq("is_approved", false);
 
-    // CPU制御パラメータ
-    let isCpuMode = false;
-    let cpuMana = 0;
-    let cpuTimer = 0;
-    let currentCpuConfig = null;
-
-    function showScreen(screenId) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(screenId).classList.add('active');
+    if (error) {
+      list.innerHTML = "取得エラー: " + error.message;
+      return;
     }
 
-    function openDeckCustom() {
-      showScreen('customScreen');
-      selectSlotType('units');
+    if (!data || data.length === 0) {
+      list.innerHTML = "現在、新しい応募はありません。";
+      return;
     }
 
-    function selectSlotType(type) {
-      activeSlotType = type;
-      const titles = { units: '選択可能: 機体カード', tactics: '選択可能: 作戦カード', weapons: '選択可能: 兵装カード' };
-      document.getElementById('poolCategoryTitle').textContent = titles[type];
-      
-      const pool = document.getElementById('cardPool');
-      pool.innerHTML = '';
-      CARD_DATABASE[type].forEach(card => {
-        const item = document.createElement('div');
-        item.className = 'card-item';
-        item.innerHTML = `<div><strong>${card.name}</strong></div><div style="color:#ff8c00">CAP: ${card.cap}</div><div style="color:#aaa">${card.desc}</div>`;
-        item.onclick = () => equipCard(type, card);
-        pool.appendChild(item);
-      });
-    }
-
-    function equipCard(type, card) {
-      const typeKeyMap = { units: 'unit', tactics: 'tactic', weapons: 'weapon' };
-      myDeck[typeKeyMap[type]] = card;
-      document.getElementById(`slot-${typeKeyMap[type]}-name`).textContent = `${card.name} (CAP:${card.cap})`;
-      document.getElementById(`slot-${typeKeyMap[type]}`).classList.add('filled');
-      
-      const totalCap = (myDeck.unit?.cap || 0) + (myDeck.tactic?.cap || 0) + (myDeck.weapon?.cap || 0);
-      document.getElementById('totalCapDisplay').textContent = totalCap;
-    }
-
-    function saveDeck() {
-      if (!myDeck.unit) { alert('機体カードを選択してください。'); return; }
-      alert('作戦部隊の編成を保存しました！');
-      showScreen('modeScreen');
-    }
-
-    // CPU戦の開始設定
-    function startCpuBattle() {
-      isCpuMode = true;
-      currentCpuConfig = CPU_PRESETS[Math.floor(Math.random() * CPU_PRESETS.length)];
-      initBattle();
-    }
-
-    // ランクマッチ開始設定
-    function startRankMatch() {
-      isCpuMode = false;
-      const roomNum = document.getElementById('rankRoomInput').value.trim();
-      const statusEl = document.getElementById('lobbyStatus');
-
-      if (roomNum !== "") {
-        statusEl.innerHTML = `【部屋指定ランクマッチ】<br>部屋番号 [ <span style="color:#ff8c00">${roomNum}</span> ] でマッチング中...`;
-      } else {
-        statusEl.innerHTML = `【フリーランクマッチ】<br>全国の対戦相手を自動検索中...`;
-      }
-
-      showScreen('lobbyScreen');
-      setTimeout(() => { initBattle(); }, 2000);
-    }
-
-    function cancelMatching() { showScreen('modeScreen'); }
-
-    // 戦闘システム
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    let battleAnimationId = null;
-
-    function initBattle() {
-      showScreen('battleScreen');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight - 170;
-
-      const cardDeckUI = document.getElementById('cardDeck');
-      cardDeckUI.innerHTML = '';
-      
-      const activeUnitCard = myDeck.unit || CARD_DATABASE.units[0];
-      const activeTacticCard = myDeck.tactic || CARD_DATABASE.tactics[0];
-      const activeWeaponCard = myDeck.weapon || CARD_DATABASE.weapons[0];
-      const totalCost = activeUnitCard.cap + activeTacticCard.cap + activeWeaponCard.cap;
-
-      const cardEl = document.createElement('div');
-      cardEl.className = 'battle-card';
-      cardEl.innerHTML = `<div><strong>${activeUnitCard.name}</strong></div><div style="color:#ff8c00">CAP: ${totalCost}</div><div style="font-size:8px;color:#aaa">${activeTacticCard.name}</div>`;
-      cardEl.onclick = () => {
-        if (mana >= totalCost) {
-          selectedCard = { unit: activeUnitCard, tactic: activeTacticCard, weapon: activeWeaponCard, cost: totalCost };
-          document.querySelectorAll('.battle-card').forEach(c => c.classList.remove('selected'));
-          cardEl.classList.add('selected');
-        }
-      };
-      cardDeckUI.appendChild(cardEl);
-
-      units = [];
-      enemies = [];
-      mana = 0;
-      cpuMana = 0;
-      cpuTimer = 0;
-
-      // 初期の敵ベース機体を1機配置
-      spawnEnemyUnit();
-
-      if (battleAnimationId) cancelAnimationFrame(battleAnimationId);
-      battleAnimationId = requestAnimationFrame(updateBattle);
-    }
-
-    // CPU用ユニット召喚処理
-    function spawnEnemyUnit() {
-      const uCard = CARD_DATABASE.units.find(u => u.id === (currentCpuConfig?.unitId || 'u1'));
-      const tCard = CARD_DATABASE.tactics.find(t => t.id === (currentCpuConfig?.tacticId || 't1'));
-      const wCard = CARD_DATABASE.weapons.find(w => w.id === (currentCpuConfig?.weaponId || 'w1'));
-
-      let hpVal = uCard.hp * (tCard.effect === 'hp' ? tCard.val : 1.0);
-      let rangeVal = uCard.range * (tCard.effect === 'range' ? tCard.val : 1.0);
-      let atkVal = wCard.atk * (tCard.effect === 'atk' ? tCard.val : 1.0);
-
-      enemies.push({
-        x: canvas.width / 2 + (Math.random() * 120 - 60),
-        y: 80,
-        angle: Math.PI / 2,
-        hp: hpVal, maxHp: hpVal,
-        range: rangeVal, atk: atkVal
-      });
-    }
-
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const t = e.touches ? e.touches[0] : e;
-      return { x: t.clientX - rect.left, y: t.clientY - rect.top };
-    }
-
-    canvas.addEventListener('pointerdown', (e) => {
-      const pos = getPos(e);
-      if (selectedCard) {
-        let hpVal = selectedCard.unit.hp * (selectedCard.tactic.effect === 'hp' ? selectedCard.tactic.val : 1.0);
-        let rangeVal = selectedCard.unit.range * (selectedCard.tactic.effect === 'range' ? selectedCard.tactic.val : 1.0);
-        let atkVal = (selectedCard.weapon.atk) * (selectedCard.tactic.effect === 'atk' ? selectedCard.tactic.val : 1.0);
-
-        units.push({
-          x: pos.x, y: pos.y, angle: -Math.PI / 2,
-          hp: hpVal, maxHp: hpVal, range: rangeVal, atk: atkVal,
-          color: selectedCard.unit.color
-        });
-
-        mana -= selectedCard.cost;
-        selectedCard = null;
-        document.querySelectorAll('.battle-card').forEach(c => c.classList.remove('selected'));
-        return;
-      }
-      selectedUnit = units.find(u => Math.hypot(u.x - pos.x, u.y - pos.y) < 25);
-      if (selectedUnit) isDragging = true;
+    list.innerHTML = "";
+    data.forEach(item => {
+      const e = ELEM_INFO[item.elem] || { name: "無", icon: "⚪" };
+      const div = document.createElement("div");
+      div.className = "sub-item";
+      div.innerHTML = `
+        <div style="font-weight:bold; font-size:1rem; color:#ffd700;">${item.icon || "⚔️"} ${item.name}</div>
+        <div style="color:#00fff5;">コスト: MP ${item.cost_mp} / 属性: ${e.icon}${e.name} / ★${item.rarity}</div>
+        <div>基礎能力: ${item.type === 'monster' ? `ATK:${item.atk} / HP:${item.hp}` : item.type === 'weapon' ? `ATK:+${item.atk}` : '魔法カード'}</div>
+        <div style="background:#1b1e2e; padding:6px; border-radius:4px; white-space:pre-wrap; color:#fff;"><strong>追加能力:</strong>\n${item.desc_text}</div>
+        <div style="color:#888; font-size:0.75rem;">投稿者: ${item.creator_name || "匿名"}</div>
+        <button class="btn sm" style="margin-top:4px; border-color:#ff4444; color:#ff8888;" onclick="deleteIdea('${item.id}', '${item.name}')">🗑️ 確認済み・リストから削除</button>
+      `;
+      list.appendChild(div);
     });
+  }
 
-    canvas.addEventListener('pointermove', (e) => {
-      if (!isDragging || !selectedUnit) return;
-      const pos = getPos(e);
-      const dx = pos.x - selectedUnit.x, dy = pos.y - selectedUnit.y;
-      if (Math.hypot(dx, dy) > 5) selectedUnit.angle = Math.atan2(dy, dx);
-      selectedUnit.x = pos.x;
-      selectedUnit.y = pos.y;
-    });
+  async function deleteIdea(id, name) {
+    if (!confirm(`【${name}】をリストから削除しますか？`)) return;
+    await supabaseClient.from("custom_cards").delete().eq("id", id);
+    loadSubmissions();
+  }
 
-    canvas.addEventListener('pointerup', () => { isDragging = false; });
-
-    // CPU AI（移動・回転・迎撃ロジック）
-    function updateCpuAI() {
-      cpuTimer++;
-      const cooldown = currentCpuConfig?.spawnCooldown || 350;
-      
-      // 時間経過による追加召喚
-      if (cpuTimer > cooldown && enemies.length < 3) {
-        spawnEnemyUnit();
-        cpuTimer = 0;
-      }
-
-      // 敵ユニットの自動進軍およびプレイヤーターゲット旋回
-      enemies.forEach(e => {
-        let targetUnit = null;
-        let minDist = 9999;
-
-        // 一番近い自軍ユニットを探す
-        units.forEach(u => {
-          const d = Math.hypot(u.x - e.x, u.y - e.y);
-          if (d < minDist) {
-            minDist = d;
-            targetUnit = u;
-          }
-        });
-
-        if (targetUnit) {
-          // 自軍ユニットに向かって回転
-          const targetAngle = Math.atan2(targetUnit.y - e.y, targetUnit.x - e.x);
-          e.angle = targetAngle;
-
-          // 射程外なら少しずつ前進
-          if (minDist > e.range * 0.7) {
-            e.x += Math.cos(e.angle) * 0.6;
-            e.y += Math.sin(e.angle) * 0.6;
-          }
-        } else {
-          // ターゲットがいない場合は下方向（自軍陣地）へ前進
-          e.angle = Math.PI / 2;
-          if (e.y < canvas.height - 200) {
-            e.y += 0.3;
-          }
-        }
-      });
-    }
-
-    function updateBattle() {
-      if (!document.getElementById('battleScreen').classList.contains('active')) return;
-
-      if (mana < 10) mana += 0.015;
-      document.getElementById('manaFill').style.width = (mana / 10 * 100) + '%';
-      document.getElementById('manaText').textContent = `戦術ゲージ: ${Math.floor(mana)} / 10`;
-
-      // CPU AI の更新実行
-      updateCpuAI();
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-      for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
-      for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
-
-      // 敵（CPU）ユニットの描画と自動攻撃
-      enemies.forEach(e => {
-        // 敵の射程範囲
-        ctx.fillStyle = 'rgba(255, 51, 51, 0.08)';
-        ctx.beginPath(); ctx.moveTo(e.x, e.y);
-        ctx.arc(e.x, e.y, e.range, e.angle - Math.PI / 6, e.angle + Math.PI / 6);
-        ctx.closePath(); ctx.fill();
-
-        // 敵ユニット本体
-        ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.angle);
-        ctx.fillStyle = '#ff3333'; ctx.fillRect(-14, -14, 28, 28);
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(4, -7); ctx.lineTo(4, 7); ctx.fill();
-        ctx.restore();
-
-        // HPバー
-        ctx.fillStyle = '#555'; ctx.fillRect(e.x - 20, e.y - 25, 40, 4);
-        ctx.fillStyle = '#ff3333'; ctx.fillRect(e.x - 20, e.y - 25, (e.hp / e.maxHp) * 40, 4);
-
-        // 敵から味方への射撃
-        units.forEach(u => {
-          const dist = Math.hypot(u.x - e.x, u.y - e.y);
-          const diff = Math.abs(Math.atan2(u.y - e.y, u.x - e.x) - e.angle);
-          if (dist < e.range && diff < Math.PI / 6) {
-            ctx.strokeStyle = '#ff3333'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(u.x, u.y); ctx.stroke();
-            u.hp -= e.atk;
-          }
-        });
-      });
-
-      // 味方ユニットの描画と自動攻撃
-      units.forEach(u => {
-        ctx.fillStyle = 'rgba(0, 255, 204, 0.12)';
-        ctx.beginPath(); ctx.moveTo(u.x, u.y);
-        ctx.arc(u.x, u.y, u.range, u.angle - Math.PI / 6, u.angle + Math.PI / 6);
-        ctx.closePath(); ctx.fill();
-
-        ctx.save(); ctx.translate(u.x, u.y); ctx.rotate(u.angle);
-        ctx.fillStyle = u.color; ctx.fillRect(-14, -14, 28, 28);
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(4, -7); ctx.lineTo(4, 7); ctx.fill();
-        ctx.restore();
-
-        ctx.fillStyle = '#555'; ctx.fillRect(u.x - 20, u.y - 25, 40, 4);
-        ctx.fillStyle = '#00ffcc'; ctx.fillRect(u.x - 20, u.y - 25, (u.hp / u.maxHp) * 40, 4);
-
-        enemies.forEach(e => {
-          const dist = Math.hypot(e.x - u.x, e.y - u.y);
-          const diff = Math.abs(Math.atan2(e.y - u.y, e.x - u.x) - u.angle);
-          if (dist < u.range && diff < Math.PI / 6) {
-            ctx.strokeStyle = '#ffcc00'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(e.x, e.y); ctx.stroke();
-            e.hp -= u.atk;
-          }
-        });
-      });
-
-      // 死亡判定フィルタ
-      enemies = enemies.filter(e => e.hp > 0);
-      units = units.filter(u => u.hp > 0);
-
-      // 勝利判定
-      if (enemies.length === 0 && cpuTimer > 100) {
-        setTimeout(() => { finishMatch(true); }, 500);
-        return;
-      }
-
-      battleAnimationId = requestAnimationFrame(updateBattle);
-    }
-
-    function finishMatch(isWin) {
-      document.getElementById('resultTitle').textContent = isWin ? '作戦成功！ (VICTORY)' : '作戦失敗 (DEFEAT)';
-      droppedCard = REWARD_CARD_POOL[Math.floor(Math.random() * REWARD_CARD_POOL.length)];
-      
-      const cardEl = document.getElementById('rewardCard');
-      cardEl.classList.add('face-down');
-      
-      const btn = document.getElementById('claimBtn');
-      btn.textContent = 'カードを排出する';
-      btn.onclick = revealCard;
-
-      showScreen('rewardScreen');
-    }
-
-    function revealCard() {
-      const cardEl = document.getElementById('rewardCard');
-      
-      document.getElementById('rewardCategory').textContent = `【 ${droppedCard.category.toUpperCase()} 】`;
-      document.getElementById('rewardName').textContent = droppedCard.name;
-      document.getElementById('rewardCap').textContent = `CAP: ${droppedCard.cap}`;
-      document.getElementById('rewardDesc').textContent = droppedCard.desc;
-      cardEl.classList.remove('face-down');
-
-      const exists = CARD_DATABASE[droppedCard.category].some(c => c.id === droppedCard.id);
-      if (!exists) {
-        CARD_DATABASE[droppedCard.category].push(droppedCard);
-      }
-
-      const btn = document.getElementById('claimBtn');
-      btn.textContent = 'タイトルへ戻る';
-      btn.onclick = () => showScreen('modeScreen');
-    }
-  </script>
+  updatePreview();
+</script>
 </body>
 </html>
