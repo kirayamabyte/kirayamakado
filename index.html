@@ -42,23 +42,46 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+      position: relative;
     }
 
     header {
       text-align: center;
       border-bottom: 1px solid #333;
       padding-bottom: 12px;
+      position: relative;
     }
 
     header h1 {
       color: var(--gold-color);
       font-size: 1.5rem;
       margin-bottom: 4px;
+      padding: 0 60px;
     }
 
     header p {
       color: #aaa;
       font-size: 0.85rem;
+    }
+
+    .admin-toggle-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: #252535;
+      color: #bbb;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .admin-toggle-btn:hover {
+      background: #333348;
+      color: var(--gold-color);
+      border-color: var(--gold-color);
     }
 
     .main-grid {
@@ -101,6 +124,7 @@
 
     input[type="text"],
     input[type="number"],
+    input[type="password"],
     select,
     textarea {
       width: 100%;
@@ -336,6 +360,78 @@
       border: 1px solid #3a3a4d;
       gap: 10px;
     }
+
+    /* 管理者モーダル・パネル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--panel-bg);
+      border: 2px solid var(--gold-color);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      background: #14141e;
+      border-bottom: 1px solid #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .admin-card-item {
+      background: #14141e;
+      border: 1px solid #3a3a4d;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-card-item.approved {
+      border-left: 4px solid #00adb5;
+    }
+
+    .admin-card-item.pending {
+      border-left: 4px solid var(--gold-color);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: bold;
+    }
+    .badge-pending { background: #5a4600; color: var(--gold-color); }
+    .badge-approved { background: #00464b; color: var(--cyan-color); }
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -346,6 +442,7 @@
   <header>
     <h1>🎴 オリジナルカード応募フォーム</h1>
     <p>イラストの位置調整や、複数カードのまとめて応募が可能です！</p>
+    <button type="button" class="admin-toggle-btn" onclick="openAdminAuth()">🔒 管理者</button>
   </header>
 
   <div class="main-grid">
@@ -500,10 +597,42 @@
   </div>
 </div>
 
+<!-- 管理者ログインモーダル -->
+<div id="adminAuthModal" class="modal-overlay" onclick="if(event.target===this) closeAdminAuth()">
+  <div class="modal-box" style="max-width: 360px;">
+    <div class="modal-header">
+      <strong style="color:var(--gold-color);">🔒 管理者認証</strong>
+      <button type="button" class="btn-sm" onclick="closeAdminAuth()">✕</button>
+    </div>
+    <div class="modal-body">
+      <label>管理者パスワードを入力してください</label>
+      <input type="password" id="adminPasswordInput" placeholder="パスワード" onkeydown="if(event.key==='Enter') verifyAdminPassword()">
+      <button type="button" class="btn btn-submit" onclick="verifyAdminPassword()">ログイン</button>
+    </div>
+  </div>
+</div>
+
+<!-- 管理者パネルモーダル -->
+<div id="adminPanelModal" class="modal-overlay" onclick="if(event.target===this) closeAdminPanel()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <strong style="color:var(--gold-color);">🛠️ 管理者カード承認パネル</strong>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-sm" onclick="loadAdminCards()">🔄 再読込</button>
+        <button type="button" class="btn-sm" onclick="closeAdminPanel()">✕ 閉じる</button>
+      </div>
+    </div>
+    <div class="modal-body" id="adminCardsList">
+      <div style="text-align:center; color:#aaa; padding:20px;">読み込み中...</div>
+    </div>
+  </div>
+</div>
+
 <script>
   // --- Supabase 設定 ---
   const SUPABASE_URL = "https://ytpxddoiinqmugoqpfqi.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0cHhkZG9paW5xbXVnb3FwZnFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NTEwMzQsImV4cCI6MjEwODQyNzAzNH0.uhQuslASZ6TjMihJuaLm81RU7tlophYglEjMNqJ6ChY";
+  const ADMIN_PASS = "0626";
 
   let supabaseClient = null;
   try {
@@ -633,7 +762,7 @@
     if (!uploadedRawImage) return null;
 
     const canvas = document.createElement("canvas");
-    const outW = 440; // プレビュー枠(220x120)の2倍解像度
+    const outW = 440;
     const outH = 240;
     canvas.width = outW;
     canvas.height = outH;
@@ -857,6 +986,151 @@
       } else {
         alert(`🎉【${cardData.name}】を応募しました！\n管理者の承認後にゲームへ実装されます。`);
         resetCardInputForm();
+      }
+    } catch (e) {
+      console.error(e);
+      alert("通信エラーが発生しました。");
+    }
+  };
+
+  // --- 管理者機能 ---
+  window.openAdminAuth = function() {
+    document.getElementById("adminPasswordInput").value = "";
+    document.getElementById("adminAuthModal").style.display = "flex";
+    setTimeout(() => document.getElementById("adminPasswordInput").focus(), 50);
+  };
+
+  window.closeAdminAuth = function() {
+    document.getElementById("adminAuthModal").style.display = "none";
+  };
+
+  window.verifyAdminPassword = function() {
+    const raw = document.getElementById("adminPasswordInput").value.trim();
+    // 全角数字も半角に正規化
+    const normalized = raw.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+    if (normalized === ADMIN_PASS) {
+      closeAdminAuth();
+      document.getElementById("adminPanelModal").style.display = "flex";
+      loadAdminCards();
+    } else {
+      alert("パスワードが違います。");
+    }
+  };
+
+  window.closeAdminPanel = function() {
+    document.getElementById("adminPanelModal").style.display = "none";
+  };
+
+  window.loadAdminCards = async function() {
+    const listEl = document.getElementById("adminCardsList");
+    if (!supabaseClient) {
+      listEl.innerHTML = `<div style="color:#e94560;">Supabaseに接続されていません。</div>`;
+      return;
+    }
+
+    listEl.innerHTML = `<div style="text-align:center; color:#aaa; padding:20px;">読み込み中...</div>`;
+
+    try {
+      const { data, error } = await supabaseClient
+        .from('custom_cards')
+        .select('*')
+        .order('is_approved', { ascending: true });
+
+      if (error) {
+        listEl.innerHTML = `<div style="color:#e94560;">取得エラー: ${error.message}</div>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:#aaa; padding:20px;">応募されたカードはまだありません。</div>`;
+        return;
+      }
+
+      const elemIcons = { fire: "🔥", water: "💧", wood: "🌿", light: "✨", dark: "💀" };
+      const typeNames = { monster: "召喚", weapon: "装備", magic: "魔法" };
+
+      listEl.innerHTML = "";
+      data.forEach(card => {
+        const item = document.createElement("div");
+        item.className = `admin-card-item ${card.is_approved ? "approved" : "pending"}`;
+
+        const statusBadge = card.is_approved
+          ? `<span class="badge badge-approved">承認済み</span>`
+          : `<span class="badge badge-pending">承認待ち</span>`;
+
+        const thumb = card.image
+          ? `<img src="${card.image}" style="width:72px; height:42px; object-fit:cover; border-radius:4px; border:1px solid #444;">`
+          : `<div style="width:72px; height:42px; display:flex; align-items:center; justify-content:center; background:#08080c; border-radius:4px; font-size:1.6rem;">${card.icon || "⚔️"}</div>`;
+
+        const statsStr = card.type === "monster"
+          ? `ATK:${card.atk} / HP:${card.hp}`
+          : card.type === "weapon" ? `ATK:+${card.atk}` : "魔法";
+
+        const approveBtn = card.is_approved
+          ? `<button type="button" class="btn-sm" onclick="toggleCardApproval('${card.id}', false)">↩️ 未承認に戻す</button>`
+          : `<button type="button" class="btn-sm" style="background:#00adb5; border-color:#00adb5; font-weight:bold;" onclick="toggleCardApproval('${card.id}', true)">✅ 承認する</button>`;
+
+        item.innerHTML = `
+          <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:240px;">
+            ${thumb}
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <div>
+                ${statusBadge}
+                <strong style="margin-left:4px; font-size:0.95rem;">${elemIcons[card.elem] || ""} ${card.name}</strong>
+                <span style="color:var(--gold-color); font-size:0.8rem; margin-left:4px;">${"★".repeat(card.rarity || 1)}</span>
+              </div>
+              <div style="font-size:0.78rem; color:#ccc;">
+                [${typeNames[card.type] || card.type} | MP:${card.cost_mp} | ${statsStr}]
+              </div>
+              <div style="font-size:0.75rem; color:#aaa;">効果: ${card.desc_text || "なし"}</div>
+              ${card.flavor ? `<div style="font-size:0.72rem; color:#888;">${card.flavor}</div>` : ""}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            ${approveBtn}
+            <button type="button" class="btn-sm" style="background:#e94560; border-color:#e94560;" onclick="deleteCustomCard('${card.id}', '${card.name.replace(/'/g, "\\'")}')">🗑️ 削除</button>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    } catch (e) {
+      console.error(e);
+      listEl.innerHTML = `<div style="color:#e94560;">通信エラーが発生しました。</div>`;
+    }
+  };
+
+  window.toggleCardApproval = async function(cardId, approveState) {
+    if (!supabaseClient) return;
+    try {
+      const { error } = await supabaseClient
+        .from('custom_cards')
+        .update({ is_approved: approveState })
+        .eq('id', cardId);
+
+      if (error) {
+        alert("更新エラー: " + error.message);
+      } else {
+        loadAdminCards();
+      }
+    } catch (e) {
+      console.error(e);
+      alert("通信エラーが発生しました。");
+    }
+  };
+
+  window.deleteCustomCard = async function(cardId, cardName) {
+    if (!confirm(`「${cardName}」を完全に削除しますか？`)) return;
+    if (!supabaseClient) return;
+    try {
+      const { error } = await supabaseClient
+        .from('custom_cards')
+        .delete()
+        .eq('id', cardId);
+
+      if (error) {
+        alert("削除エラー: " + error.message);
+      } else {
+        loadAdminCards();
       }
     } catch (e) {
       console.error(e);
